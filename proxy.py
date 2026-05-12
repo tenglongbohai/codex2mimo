@@ -29,6 +29,9 @@ def responses_to_chat(body: dict) -> dict:
     if "instructions" in body:
         messages.append({"role": "system", "content": body["instructions"]})
 
+    # 告诉模型不要用工具（不支持 tool calling 的模型需要这个）
+    messages.append({"role": "system", "content": "IMPORTANT: You do NOT have access to any tools (web_fetch, execute_bash, etc). Do NOT output <tool_call> or <tool_call> tags. Respond with plain text only. If you need information, just say you cannot access external resources."})
+
     inp = body.get("input", "")
     if isinstance(inp, str):
         if inp.strip():
@@ -50,6 +53,9 @@ def responses_to_chat(body: dict) -> dict:
                         elif isinstance(c, str):
                             texts.append(c)
                     content = " ".join(texts)
+                # 跳过包含 tool_call 的 assistant 消息
+                if role == "assistant" and ("<tool_call>" in str(content) or "function=" in str(content)):
+                    continue
                 if content:
                     messages.append({"role": role, "content": content})
 
