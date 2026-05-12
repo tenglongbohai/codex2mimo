@@ -1,0 +1,6 @@
+{
+  "target_base": "https://token-plan-cn.xiaomimimo.com/v1",
+  "api_key": "你的API Key",
+  "default_model": "mimo-v2.5",
+  "port": 4000
+}
